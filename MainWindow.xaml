@@ -1,0 +1,151 @@
+<Window x:Class="FotosApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:FotosApp.Controls"
+        Title="Fotos"
+        Width="1100" Height="720"
+        MinWidth="600" MinHeight="450"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource WindowBgBrush}">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Windows 11 Fluent Top Bar -->
+        <Border Grid.Row="0" x:Name="TopBar" Background="{DynamicResource TopBarBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="12,6">
+            <Grid>
+                <!-- Left: Back to Gallery button (Visible only when in Viewer or Editor) -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                    <Button x:Name="BtnGalleryView" Style="{StaticResource FluentButton}" Click="BtnGalleryView_Click" ToolTip="Volver a la Galería (Esc)" Visibility="Collapsed">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource IconGallery}" Fill="{DynamicResource TextPrimaryBrush}" Width="16" Height="16" Stretch="Uniform" Margin="0,0,6,0"/>
+                            <TextBlock Text="Galería" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <!-- Center Controls (Visible ONLY in Viewer Mode when an image is open) -->
+                <StackPanel x:Name="ViewerCenterControls" Orientation="Horizontal" HorizontalAlignment="Center" Visibility="Collapsed">
+                    <!-- Zoom Out -->
+                    <Button x:Name="BtnZoomOut" Style="{StaticResource FluentIconButton}" ToolTip="Alejar (Ctrl + -)" Click="BtnZoomOut_Click">
+                        <Path Data="{StaticResource IconZoomOut}" Fill="{DynamicResource TextPrimaryBrush}" Width="16" Height="16" Stretch="Uniform"/>
+                    </Button>
+
+                    <!-- Zoom Level Display -->
+                    <TextBlock x:Name="TxtTopZoom" Text="100%" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Margin="6,0,6,0" MinWidth="42" TextAlignment="Center"/>
+
+                    <!-- Zoom In -->
+                    <Button x:Name="BtnZoomIn" Style="{StaticResource FluentIconButton}" ToolTip="Acercar (Ctrl + +)" Click="BtnZoomIn_Click">
+                        <Path Data="{StaticResource IconZoomIn}" Fill="{DynamicResource TextPrimaryBrush}" Width="16" Height="16" Stretch="Uniform"/>
+                    </Button>
+
+                    <Border Width="1" Height="18" Background="{DynamicResource BorderBrush}" Margin="8,0,8,0"/>
+
+                    <!-- Fit to window -->
+                    <Button x:Name="BtnZoomFit" Style="{StaticResource FluentIconButton}" ToolTip="Ajustar a la ventana (Ctrl + 0)" Click="BtnZoomFit_Click">
+                        <Path Data="{StaticResource IconZoomFit}" Fill="{DynamicResource TextPrimaryBrush}" Width="16" Height="16" Stretch="Uniform"/>
+                    </Button>
+
+                    <!-- Actual Size (100%) -->
+                    <Button x:Name="BtnZoomActual" Style="{StaticResource FluentIconButton}" ToolTip="Tamaño real 100% (Ctrl + 1)" Click="BtnZoomActual_Click">
+                        <Path Data="{StaticResource IconZoomActual}" Fill="{DynamicResource TextPrimaryBrush}" Width="16" Height="16" Stretch="Uniform"/>
+                    </Button>
+
+                    <Border Width="1" Height="18" Background="{DynamicResource BorderBrush}" Margin="8,0,8,0"/>
+
+                    <!-- Rotate 90 deg right -->
+                    <Button x:Name="BtnRotate" Style="{StaticResource FluentIconButton}" ToolTip="Girar 90° a la derecha (Ctrl + R)" Click="BtnRotate_Click">
+                        <Path Data="{StaticResource IconRotateRight}" Fill="{DynamicResource TextPrimaryBrush}" Width="16" Height="16" Stretch="Uniform"/>
+                    </Button>
+
+                    <!-- Delete -->
+                    <Button x:Name="BtnDelete" Style="{StaticResource FluentIconButton}" ToolTip="Eliminar a la papelera (Supr)" Click="BtnDelete_Click">
+                        <Path Data="{StaticResource IconDelete}" Fill="{DynamicResource TextPrimaryBrush}" Width="16" Height="16" Stretch="Uniform"/>
+                    </Button>
+
+                    <!-- Favorite -->
+                    <Button x:Name="BtnFavorite" Style="{StaticResource FluentIconButton}" ToolTip="Marcar como favorito (L)" Click="BtnFavorite_Click">
+                        <Path x:Name="PathFav" Data="{StaticResource IconHeartOutline}" Fill="{DynamicResource TextPrimaryBrush}" Width="16" Height="16" Stretch="Uniform"/>
+                    </Button>
+
+                    <Border Width="1" Height="18" Background="{DynamicResource BorderBrush}" Margin="8,0,8,0"/>
+
+                    <!-- Edit Photo Button -->
+                    <Button x:Name="BtnEdit" Style="{StaticResource FluentButton}" ToolTip="Editar foto (Ctrl + E)" Click="BtnEdit_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource IconEdit}" Fill="{DynamicResource TextPrimaryBrush}" Width="14" Height="14" Stretch="Uniform" Margin="0,0,6,0"/>
+                            <TextBlock Text="Editar foto"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <!-- Right Controls: Info (only in viewer), Slideshow (only in viewer), Theme, More Menu -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <!-- Slideshow button (Visible ONLY in Viewer Mode) -->
+                    <Button x:Name="BtnSlideshow" Style="{StaticResource FluentIconButton}" ToolTip="Presentación de diapositivas (F5)" Click="BtnSlideshow_Click" Visibility="Collapsed">
+                        <Path Data="{StaticResource IconPlay}" Fill="{DynamicResource TextPrimaryBrush}" Width="14" Height="14" Stretch="Uniform"/>
+                    </Button>
+
+                    <!-- Info Panel Toggle (Visible ONLY in Viewer Mode) -->
+                    <Button x:Name="BtnInfo" Style="{StaticResource FluentIconButton}" ToolTip="Información de archivo (I)" Click="BtnInfo_Click" Visibility="Collapsed">
+                        <Path Data="{StaticResource IconInfo}" Fill="{DynamicResource TextPrimaryBrush}" Width="16" Height="16" Stretch="Uniform"/>
+                    </Button>
+
+                    <!-- Theme Toggle (Always visible) -->
+                    <Button x:Name="BtnTheme" Style="{StaticResource FluentIconButton}" ToolTip="Cambiar tema (Ctrl + T)" Click="BtnTheme_Click">
+                        <Path Data="{StaticResource IconTheme}" Fill="{DynamicResource TextPrimaryBrush}" Width="16" Height="16" Stretch="Uniform"/>
+                    </Button>
+
+                    <!-- More Options (...) -->
+                    <Button x:Name="BtnMore" Style="{StaticResource FluentIconButton}" ToolTip="Más opciones" Click="BtnMore_Click">
+                        <Path Data="{StaticResource IconMore}" Fill="{DynamicResource TextPrimaryBrush}" Width="16" Height="16" Stretch="Uniform"/>
+                        <Button.ContextMenu>
+                            <ContextMenu x:Name="MoreContextMenu">
+                                <MenuItem Header="Abrir archivo... (Ctrl+O)" Click="MenuOpenFile_Click"/>
+                                <MenuItem Header="Abrir carpeta..." Click="MenuOpenFolder_Click"/>
+                                <Separator/>
+                                <MenuItem x:Name="MenuSaveAs" Header="Guardar como... (Ctrl+S)" Click="MenuSaveAs_Click"/>
+                                <MenuItem x:Name="MenuResize" Header="Cambiar tamaño de imagen..." Click="MenuResize_Click"/>
+                                <MenuItem x:Name="MenuPrint" Header="Imprimir... (Ctrl+P)" Click="MenuPrint_Click"/>
+                                <MenuItem x:Name="MenuCopy" Header="Copiar imagen (Ctrl+C)" Click="MenuCopyImage_Click"/>
+                                <MenuItem x:Name="MenuCopyPath" Header="Copiar ruta de acceso" Click="MenuCopyPath_Click"/>
+                                <Separator/>
+                                <MenuItem x:Name="MenuWallpaper" Header="Establecer como fondo de escritorio" Click="MenuWallpaper_Click"/>
+                                <MenuItem x:Name="MenuExplorer" Header="Abrir en el Explorador de archivos" Click="MenuExplorer_Click"/>
+                                <Separator/>
+                                <MenuItem Header="Pantalla completa (F11)" Click="MenuFullscreen_Click"/>
+                                <MenuItem Header="Acerca de Fotos..." Click="MenuAbout_Click"/>
+                            </ContextMenu>
+                        </Button.ContextMenu>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Main Body: View Switcher -->
+        <Grid Grid.Row="1">
+            <!-- 1. GALLERY VIEW -->
+            <controls:GalleryView x:Name="GalleryCtrl" Visibility="Visible"/>
+
+            <!-- 2. PHOTO VIEWER VIEW (Filmstrip removed completely as requested in Captura 3) -->
+            <Grid x:Name="ViewerContainer" Visibility="Collapsed">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Interactive Photo Viewer occupying full height -->
+                <controls:PhotoViewer x:Name="ViewerCtrl" Grid.Column="0"/>
+
+                <!-- EXIF Info Side Panel -->
+                <controls:InfoPanel x:Name="InfoPanelCtrl" Grid.Column="1" Visibility="Collapsed"/>
+            </Grid>
+
+            <!-- 3. PHOTO EDITOR VIEW -->
+            <controls:PhotoEditor x:Name="EditorCtrl" Visibility="Collapsed"/>
+        </Grid>
+    </Grid>
+</Window>

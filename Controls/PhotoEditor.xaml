@@ -1,0 +1,219 @@
+<UserControl x:Class="FotosApp.Controls.PhotoEditor"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:FotosApp.Controls"
+             Background="#181818">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Top Header Bar -->
+        <Border Grid.Row="0" Background="{StaticResource TopBarBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="16,8">
+            <Grid>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                    <Button x:Name="BtnBack" Style="{StaticResource FluentButton}" Click="BtnBack_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource IconChevronLeft}" Fill="{StaticResource TextPrimaryBrush}" Width="16" Height="16" Stretch="Uniform" Margin="0,0,6,0"/>
+                            <TextBlock Text="Volver" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <!-- Center Compare Button -->
+                <Button x:Name="BtnCompare" HorizontalAlignment="Center"
+                        Style="{StaticResource FluentButton}"
+                        Background="#22FFFFFF"
+                        BorderBrush="#44FFFFFF"
+                        BorderThickness="1"
+                        PreviewMouseDown="BtnCompare_MouseDown"
+                        PreviewMouseUp="BtnCompare_MouseUp"
+                        ToolTip="Mantén presionado para ver la foto original">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="{StaticResource IconSliders}" Fill="{StaticResource TextPrimaryBrush}" Width="14" Height="14" Stretch="Uniform" Margin="0,0,6,0"/>
+                        <TextBlock Text="Comparar"/>
+                    </StackPanel>
+                </Button>
+
+                <!-- Right Save Buttons -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="BtnSaveCopy" Style="{StaticResource PrimaryFluentButton}" Margin="0,0,10,0" Click="BtnSaveCopy_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource IconSave}" Fill="#ffffff" Width="14" Height="14" Stretch="Uniform" Margin="0,0,6,0"/>
+                            <TextBlock Text="Guardar una copia"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="BtnSave" Style="{StaticResource FluentButton}" Click="BtnSave_Click">
+                        <TextBlock Text="Guardar"/>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Main Body: Canvas on Left/Center, Tool Panel on Right -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="340"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Preview Area -->
+            <Grid Grid.Column="0" Background="#121212" x:Name="PreviewArea">
+                <!-- Photo Display -->
+                <Viewbox Stretch="Uniform" Margin="20">
+                    <Grid x:Name="ImageHostGrid">
+                        <Image x:Name="ImgPreview" RenderOptions.BitmapScalingMode="HighQuality"/>
+                        <!-- Drawing Layer -->
+                        <controls:DrawingCanvas x:Name="DrawCanvas" Visibility="Collapsed"/>
+                        <!-- Crop Layer -->
+                        <controls:CropOverlay x:Name="CropLayer" Visibility="Visible"/>
+                    </Grid>
+                </Viewbox>
+            </Grid>
+
+            <!-- Right Side Editor Tools Panel -->
+            <Border Grid.Column="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1,0,0,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Tab Switcher -->
+                    <Border Grid.Row="0" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="6">
+                        <UniformGrid Columns="4">
+                            <Button x:Name="TabBtnCrop" Content="Recorte" Style="{StaticResource FluentButton}" Click="TabBtn_Click" Tag="0"/>
+                            <Button x:Name="TabBtnAdjust" Content="Ajustes" Style="{StaticResource FluentButton}" Click="TabBtn_Click" Tag="1"/>
+                            <Button x:Name="TabBtnFilters" Content="Filtros" Style="{StaticResource FluentButton}" Click="TabBtn_Click" Tag="2"/>
+                            <Button x:Name="TabBtnMarkup" Content="Dibujo" Style="{StaticResource FluentButton}" Click="TabBtn_Click" Tag="3"/>
+                        </UniformGrid>
+                    </Border>
+
+                    <!-- Scrollable Tool Contents -->
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="18">
+                        <StackPanel>
+                            <!-- 1. TAB CROP -->
+                            <StackPanel x:Name="PanelCrop" Visibility="Visible">
+                                <TextBlock Text="Proporción de aspecto" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,6"/>
+                                <ComboBox x:Name="ComboAspect" Margin="0,0,0,16" SelectionChanged="ComboAspect_SelectionChanged">
+                                    <ComboBoxItem Content="Libre" IsSelected="True"/>
+                                    <ComboBoxItem Content="Original"/>
+                                    <ComboBoxItem Content="1:1 Cuadrado"/>
+                                    <ComboBoxItem Content="16:9 Panorámico"/>
+                                    <ComboBoxItem Content="9:16 Vertical"/>
+                                    <ComboBoxItem Content="4:3 Estándar"/>
+                                    <ComboBoxItem Content="3:2 Fotografía"/>
+                                </ComboBox>
+
+                                <TextBlock Text="Rotación y Giro" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,8"/>
+                                <UniformGrid Columns="4" Margin="0,0,0,16">
+                                    <Button x:Name="BtnRotateL" Style="{StaticResource FluentIconButton}" ToolTip="Girar 90° Izquierda" Click="BtnRotateL_Click">
+                                        <Path Data="{StaticResource IconRotateLeft}" Fill="{StaticResource TextPrimaryBrush}" Width="16" Height="16" Stretch="Uniform"/>
+                                    </Button>
+                                    <Button x:Name="BtnRotateR" Style="{StaticResource FluentIconButton}" ToolTip="Girar 90° Derecha" Click="BtnRotateR_Click">
+                                        <Path Data="{StaticResource IconRotateRight}" Fill="{StaticResource TextPrimaryBrush}" Width="16" Height="16" Stretch="Uniform"/>
+                                    </Button>
+                                    <Button x:Name="BtnFlipH" Style="{StaticResource FluentIconButton}" ToolTip="Voltear horizontal" Click="BtnFlipH_Click">
+                                        <Path Data="{StaticResource IconFlipHorizontal}" Fill="{StaticResource TextPrimaryBrush}" Width="16" Height="16" Stretch="Uniform"/>
+                                    </Button>
+                                    <Button x:Name="BtnResetCrop" Style="{StaticResource FluentIconButton}" ToolTip="Restablecer" Click="BtnResetCrop_Click">
+                                        <Path Data="{StaticResource IconClose}" Fill="{StaticResource TextPrimaryBrush}" Width="16" Height="16" Stretch="Uniform"/>
+                                    </Button>
+                                </UniformGrid>
+                            </StackPanel>
+
+                            <!-- 2. TAB ADJUSTMENTS -->
+                            <StackPanel x:Name="PanelAdjust" Visibility="Collapsed">
+                                <!-- Brillo -->
+                                <TextBlock Text="Brillo" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" Margin="0,0,0,4"/>
+                                <Slider x:Name="SliderBrightness" Minimum="-100" Maximum="100" Value="0" ValueChanged="Adjustment_ValueChanged" Margin="0,0,0,12"/>
+
+                                <!-- Exposición -->
+                                <TextBlock Text="Exposición" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" Margin="0,0,0,4"/>
+                                <Slider x:Name="SliderExposure" Minimum="-100" Maximum="100" Value="0" ValueChanged="Adjustment_ValueChanged" Margin="0,0,0,12"/>
+
+                                <!-- Contraste -->
+                                <TextBlock Text="Contraste" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" Margin="0,0,0,4"/>
+                                <Slider x:Name="SliderContrast" Minimum="-100" Maximum="100" Value="0" ValueChanged="Adjustment_ValueChanged" Margin="0,0,0,12"/>
+
+                                <!-- Altas luces -->
+                                <TextBlock Text="Altas luces" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" Margin="0,0,0,4"/>
+                                <Slider x:Name="SliderHighlights" Minimum="-100" Maximum="100" Value="0" ValueChanged="Adjustment_ValueChanged" Margin="0,0,0,12"/>
+
+                                <!-- Sombras -->
+                                <TextBlock Text="Sombras" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" Margin="0,0,0,4"/>
+                                <Slider x:Name="SliderShadows" Minimum="-100" Maximum="100" Value="0" ValueChanged="Adjustment_ValueChanged" Margin="0,0,0,12"/>
+
+                                <!-- Saturación -->
+                                <TextBlock Text="Saturación" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" Margin="0,0,0,4"/>
+                                <Slider x:Name="SliderSaturation" Minimum="-100" Maximum="100" Value="0" ValueChanged="Adjustment_ValueChanged" Margin="0,0,0,12"/>
+
+                                <!-- Calidez -->
+                                <TextBlock Text="Calidez" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" Margin="0,0,0,4"/>
+                                <Slider x:Name="SliderWarmth" Minimum="-100" Maximum="100" Value="0" ValueChanged="Adjustment_ValueChanged" Margin="0,0,0,12"/>
+
+                                <!-- Tinte -->
+                                <TextBlock Text="Tinte" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" Margin="0,0,0,4"/>
+                                <Slider x:Name="SliderTint" Minimum="-100" Maximum="100" Value="0" ValueChanged="Adjustment_ValueChanged" Margin="0,0,0,12"/>
+
+                                <!-- Viñeta -->
+                                <TextBlock Text="Viñeta" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" Margin="0,0,0,4"/>
+                                <Slider x:Name="SliderVignette" Minimum="0" Maximum="100" Value="0" ValueChanged="Adjustment_ValueChanged" Margin="0,0,0,16"/>
+
+                                <Button x:Name="BtnResetAdjust" Content="Restablecer ajustes" Style="{StaticResource FluentButton}" Click="BtnResetAdjust_Click"/>
+                            </StackPanel>
+
+                            <!-- 3. TAB FILTERS -->
+                            <StackPanel x:Name="PanelFilters" Visibility="Collapsed">
+                                <TextBlock Text="Intensidad del filtro" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,4"/>
+                                <Slider x:Name="SliderFilterIntensity" Minimum="0" Maximum="100" Value="100" ValueChanged="Adjustment_ValueChanged" Margin="0,0,0,16"/>
+
+                                <TextBlock Text="Efectos predeterminados" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                                <WrapPanel x:Name="FiltersWrap"/>
+                            </StackPanel>
+
+                            <!-- 4. TAB MARKUP / DRAWING -->
+                            <StackPanel x:Name="PanelMarkup" Visibility="Collapsed">
+                                <TextBlock Text="Herramienta" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,6"/>
+                                <UniformGrid Columns="3" Margin="0,0,0,14">
+                                    <Button x:Name="ToolBtnPen" Style="{StaticResource FluentButton}" Click="ToolBtn_Click" Tag="pen">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Data="{StaticResource IconPen}" Fill="{StaticResource TextPrimaryBrush}" Width="14" Height="14" Stretch="Uniform" Margin="0,0,6,0"/>
+                                            <TextBlock Text="Bolígrafo"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="ToolBtnHighlighter" Style="{StaticResource FluentButton}" Click="ToolBtn_Click" Tag="highlighter">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Data="{StaticResource IconHighlighter}" Fill="{StaticResource TextPrimaryBrush}" Width="14" Height="14" Stretch="Uniform" Margin="0,0,6,0"/>
+                                            <TextBlock Text="Resaltador"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="ToolBtnEraser" Style="{StaticResource FluentButton}" Click="ToolBtn_Click" Tag="eraser">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Data="{StaticResource IconEraser}" Fill="{StaticResource TextPrimaryBrush}" Width="14" Height="14" Stretch="Uniform" Margin="0,0,6,0"/>
+                                            <TextBlock Text="Borrador"/>
+                                        </StackPanel>
+                                    </Button>
+                                </UniformGrid>
+
+                                <TextBlock Text="Grosor de trazo" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,4"/>
+                                <Slider x:Name="SliderBrushSize" Minimum="2" Maximum="30" Value="6" ValueChanged="SliderBrushSize_ValueChanged" Margin="0,0,0,14"/>
+
+                                <TextBlock Text="Color" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,8"/>
+                                <WrapPanel x:Name="ColorPaletteWrap" Margin="0,0,0,16"/>
+
+                                <UniformGrid Columns="3">
+                                    <Button Content="Deshacer" Style="{StaticResource FluentButton}" Click="BtnUndoDraw_Click"/>
+                                    <Button Content="Rehacer" Style="{StaticResource FluentButton}" Click="BtnRedoDraw_Click"/>
+                                    <Button Content="Borrar todo" Style="{StaticResource FluentButton}" Click="BtnClearDraw_Click"/>
+                                </UniformGrid>
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
